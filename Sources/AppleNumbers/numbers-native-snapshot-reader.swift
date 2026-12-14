@@ -3,7 +3,8 @@ import Foundation
 @_spi(Testing)
 public extension NumbersPackageReader {
     static func nativeSnapshot(
-        at documentURL: URL
+        at documentURL: URL,
+        options: NumbersNativeReadOptions = .strict
     ) throws -> NumbersSnapshot {
         guard documentURL.isFileURL else {
             throw AppleNumbersError.invalidDocumentURL(
@@ -29,7 +30,9 @@ public extension NumbersPackageReader {
         return try NumbersNativeSnapshotDecoder.decode(
             graph,
             documentURL:
-                documentURL
+                documentURL,
+            options:
+                options
         )
     }
 }
@@ -37,7 +40,8 @@ public extension NumbersPackageReader {
 private enum NumbersNativeSnapshotDecoder {
     static func decode(
         _ graph: NumbersNativeDocumentGraph,
-        documentURL: URL
+        documentURL: URL,
+        options: NumbersNativeReadOptions
     ) throws -> NumbersSnapshot {
         let documentName =
             documentURL
@@ -65,7 +69,9 @@ private enum NumbersNativeSnapshotDecoder {
                             sheet.name,
                         tables:
                             try decodeTables(
-                                sheet.tables
+                                sheet.tables,
+                                options:
+                                    options
                             )
                     )
                 }
@@ -79,7 +85,8 @@ private enum NumbersNativeSnapshotDecoder {
     }
 
     private static func decodeTables(
-        _ tables: [NumbersNativeDocumentGraph.Table]
+        _ tables: [NumbersNativeDocumentGraph.Table],
+        options: NumbersNativeReadOptions
     ) throws -> [NumbersTableSnapshot] {
         try tables
             .enumerated()
@@ -104,14 +111,17 @@ private enum NumbersNativeSnapshotDecoder {
                         table.footerRowCount,
                     rows:
                         try decodeRows(
-                            table
+                            table,
+                            options:
+                                options
                         )
                 )
             }
     }
 
     private static func decodeRows(
-        _ table: NumbersNativeDocumentGraph.Table
+        _ table: NumbersNativeDocumentGraph.Table,
+        options: NumbersNativeReadOptions
     ) throws -> [NumbersRowSnapshot] {
         guard
             table.rowCount >= 0,
@@ -199,7 +209,9 @@ private enum NumbersNativeSnapshotDecoder {
                         row:
                             oneBasedRow,
                         column:
-                            oneBasedColumn
+                            oneBasedColumn,
+                        options:
+                            options
                     )
                 }
 
@@ -262,7 +274,8 @@ private enum NumbersNativeSnapshotDecoder {
             NumbersNativeTableStorageProfile.CellRecord?,
         table: NumbersNativeDocumentGraph.Table,
         row: Int,
-        column: Int
+        column: Int,
+        options: NumbersNativeReadOptions
     ) throws -> NumbersCellSnapshot {
         guard let record else {
             return NumbersCellSnapshot(
@@ -300,11 +313,23 @@ private enum NumbersNativeSnapshotDecoder {
             )
 
         let format =
-            try snapshotPresentationFormat(
-                record,
+            try options.presentation(
+                .format,
                 table:
-                    table
-            )
+                    table.name,
+                row:
+                    row,
+                column:
+                    column,
+                fallback:
+                    .automatic
+            ) {
+                try snapshotPresentationFormat(
+                    record,
+                    table:
+                        table
+                )
+            }
 
         let formula =
             try formulaSource(
@@ -319,13 +344,25 @@ private enum NumbersNativeSnapshotDecoder {
             )
 
         let formatted =
-            try NumbersNativeFormattedValueRenderer.render(
-                value,
-                record:
-                    record,
-                in:
-                    table.modernDataLists
-            )
+            try options.presentation(
+                .formatted,
+                table:
+                    table.name,
+                row:
+                    row,
+                column:
+                    column,
+                fallback:
+                    nil
+            ) {
+                try NumbersNativeFormattedValueRenderer.render(
+                    value,
+                    record:
+                        record,
+                    in:
+                        table.modernDataLists
+                )
+            }
 
         return NumbersCellSnapshot(
             row:
