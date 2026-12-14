@@ -40,6 +40,13 @@ enum NumbersNativeCellFormatResolver {
         guard let formatKey =
             record.formatKey
         else {
+            // A cleared cell keeps stale formats but no current one.
+            if record.type == 0,
+               record.controlCellSpecKey == nil
+            {
+                return .automatic
+            }
+
             throw NumbersObjectGraphError
                 .invalidObjectGraph(
                     "table \(table.name) BNC-v5 cell has no format key"
