@@ -1,5 +1,5 @@
 {
-  "originHash" : "b64a7d26132fb046989cac63428222cb507e65d55197479d7c55874b2102602a",
+  "originHash" : "c89861d454af4fc307641a3886435cd06772e80b68db29636a56273aead99a2d",
   "pins" : [
     {
       "identity" : "arguments",
@@ -7,7 +7,7 @@
       "location" : "https://github.com/swift-lco/Arguments.git",
       "state" : {
         "branch" : "master",
-        "revision" : "c9f38a0396d54a9c98c7fa4fb6b10cba4197170f"
+        "revision" : "68b5d160da9786438294de7773b401a669aa62b8"
       }
     },
     {

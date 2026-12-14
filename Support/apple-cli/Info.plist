@@ -16,5 +16,13 @@
     <string>apple reads and manages your calendar events from the command line.</string>
     <key>NSRemindersFullAccessUsageDescription</key>
     <string>apple reads and manages your reminders from the command line.</string>
+    <key>NSContactsUsageDescription</key>
+    <string>apple searches and adds contacts from the command line.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>apple uses your location for `apple location`, local weather and routes from here.</string>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>apple searches your music library from the command line.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>apple controls Music and reads Numbers documents through their scripting interfaces.</string>
 </dict>
 </plist>

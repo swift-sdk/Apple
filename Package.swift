@@ -26,7 +26,7 @@ let package = Package(
         .library(name: "AppleNumbers", targets: ["AppleNumbers"]),
         .library(name: "AppleTime", targets: ["AppleTime"]),
 
-        // the `apple` command line: Calendar and Reminders
+        // the `apple` command line, over every area above
         .executable(name: "apple", targets: ["AppleCLI"]),
     ],
     dependencies: [
@@ -64,6 +64,12 @@ let package = Package(
             dependencies: [
                 "AppleCalendar",
                 "AppleReminders",
+                "AppleContacts",
+                "AppleLocation",
+                "AppleWeather",
+                "AppleMaps",
+                "AppleMusic",
+                "AppleNumbers",
                 "AppleTime",
                 .product(name: "Arguments", package: "Arguments"),
             ],
