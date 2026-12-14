@@ -1,7 +1,8 @@
 import Foundation
 
 /// How the native reader treats presentation it has not characterized
-/// (a cell's display format or its formatted string). Values are always
+/// (a cell's display format, its formatted string or its formula text; the
+/// formula's computed result is the value). Values are always
 /// decoded strictly; only presentation can fall back.
 @_spi(Testing)
 public struct NumbersNativeReadOptions:
@@ -86,6 +87,7 @@ public struct NumbersPresentationFallback:
     {
         case format
         case formatted
+        case formula
     }
 
     public let stage: Stage

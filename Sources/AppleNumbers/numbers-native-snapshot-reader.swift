@@ -331,17 +331,29 @@ private enum NumbersNativeSnapshotDecoder {
                 )
             }
 
-        let formula =
-            try formulaSource(
-                key:
-                    record.formulaKey,
+        let formula: String? =
+            try options.presentation(
+                .formula,
                 table:
-                    table,
+                    table.name,
                 row:
                     row,
                 column:
-                    column
-            )
+                    column,
+                fallback:
+                    nil
+            ) {
+                try formulaSource(
+                    key:
+                        record.formulaKey,
+                    table:
+                        table,
+                    row:
+                        row,
+                    column:
+                        column
+                )
+            }
 
         let formatted =
             try options.presentation(
