@@ -96,7 +96,7 @@ public enum NumbersNativeBNCFormatSelector {
 
         throw NumbersObjectGraphError
             .invalidObjectGraph(
-                "\(context): BNC-v5 cell contains \(references.count) simultaneous specialized format references without a characterized selector"
+                "\(context): BNC-v5 cell of type \(cellType) contains \(references.count) simultaneous specialized format references (\(references.map(\.family.rawValue).joined(separator: ", "))) without a characterized selector"
             )
     }
 
