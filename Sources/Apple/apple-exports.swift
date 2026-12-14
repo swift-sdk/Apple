@@ -6,3 +6,4 @@
 @_exported import AppleMaps
 @_exported import AppleContacts
 @_exported import AppleNumbers
+@_exported import AppleTime

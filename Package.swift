@@ -1,6 +1,13 @@
 // swift-tools-version: 6.2
 
+import Foundation
 import PackageDescription
+
+// the `apple` binary carries its own Info.plist: EventKit wants usage descriptions
+let cliInfoPlistPath = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()
+    .appendingPathComponent("Support/apple-cli/Info.plist")
+    .path
 
 let package = Package(
     name: "Apple",
@@ -17,12 +24,17 @@ let package = Package(
         .library(name: "AppleMaps", targets: ["AppleMaps"]),
         .library(name: "AppleContacts", targets: ["AppleContacts"]),
         .library(name: "AppleNumbers", targets: ["AppleNumbers"]),
+        .library(name: "AppleTime", targets: ["AppleTime"]),
+
+        // the `apple` command line: Calendar and Reminders
+        .executable(name: "apple", targets: ["AppleCLI"]),
     ],
     dependencies: [
         .package(url: "https://github.com/swift-lco/Schema.git", branch: "master"),
         .package(url: "https://github.com/swift-lco/Macros.git", branch: "master"),
         .package(url: "https://github.com/swift-lco/Milieu.git", branch: "master"),
         .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.20"),
+        .package(url: "https://github.com/swift-lco/Arguments.git", branch: "master"),
     ],
     targets: [
         .target(
@@ -36,8 +48,34 @@ let package = Package(
                 "AppleMaps",
                 "AppleContacts",
                 "AppleNumbers",
+                "AppleTime",
             ],
             path: "Sources/Apple"
+        ),
+
+        // the SDK's date wire format, and human date and duration input
+        .target(
+            name: "AppleTime",
+            path: "Sources/AppleTime"
+        ),
+
+        .executableTarget(
+            name: "AppleCLI",
+            dependencies: [
+                "AppleCalendar",
+                "AppleReminders",
+                "AppleTime",
+                .product(name: "Arguments", package: "Arguments"),
+            ],
+            path: "Sources/AppleCLI",
+            linkerSettings: [
+                .unsafeFlags([
+                    "-Xlinker", "-sectcreate",
+                    "-Xlinker", "__TEXT",
+                    "-Xlinker", "__info_plist",
+                    "-Xlinker", cliInfoPlistPath,
+                ]),
+            ]
         ),
 
         // MapKit geocoding and routing
@@ -73,6 +111,7 @@ let package = Package(
         .target(
             name: "AppleCalendar",
             dependencies: [
+                "AppleTime",
                 .product(name: "Schema", package: "Schema"),
                 .product(name: "Macros", package: "Macros"),
             ],
@@ -83,6 +122,7 @@ let package = Package(
         .target(
             name: "AppleReminders",
             dependencies: [
+                "AppleTime",
                 .product(name: "Schema", package: "Schema"),
                 .product(name: "Macros", package: "Macros"),
             ],

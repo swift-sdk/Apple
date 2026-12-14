@@ -6,7 +6,7 @@ let package = Package(
     name: "AppleTests",
     platforms: [.macOS(.v13)],
     products: [
-
+        .executable(name: "t_apple", targets: ["AppleTestFlows"]),
         .executable(name: "numberstest", targets: ["AppleNumbersTestFlows"]),
     ],
     dependencies: [
@@ -15,6 +15,13 @@ let package = Package(
         .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.20"),
     ],
     targets: [
+        .executableTarget(
+            name: "AppleTestFlows",
+            dependencies: [
+                .product(name: "AppleTime", package: "Apple"),
+                .product(name: "TestFlows", package: "TestFlows"),
+            ]
+        ),
 
         .executableTarget(
             name: "AppleNumbersTestFlows",

@@ -14,6 +14,6 @@ public struct RemindersAuthorizationRequiredError:
     }
 
     public var errorDescription: String? {
-        "Creating a reminder requires full Reminders access; current status is \(status.rawValue)."
+        "This needs full Reminders access; current status is \(status.rawValue)."
     }
 }
