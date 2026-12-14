@@ -193,6 +193,46 @@ extension AppleNumbersFlowSuite {
             }
 
             Step(
+                "BNC-v5 cleared non-control cells keep no format"
+            ) {
+                typealias Reference =
+                    NumbersNativeBNCFormatReference
+
+                let selected =
+                    try NumbersNativeBNCFormatSelector
+                        .select(
+                            [
+                                Reference(
+                                    family: .number,
+                                    key: 51
+                                ),
+                                Reference(
+                                    family: .date,
+                                    key: 52
+                                ),
+                                Reference(
+                                    family: .duration,
+                                    key: 53
+                                ),
+                            ],
+                            suggestedFormatKind:
+                                nil,
+                            cellType:
+                                0,
+                            controlCellSpecKey:
+                                nil,
+                            context:
+                                "synthetic cleared cell"
+                        )
+
+                try Expect.equal(
+                    selected,
+                    nil,
+                    "bnc.cleared-non-control-has-no-format"
+                )
+            }
+
+            Step(
                 "BNC-v5 uncharacterized ambiguous shapes remain fail-closed"
             ) {
                 typealias Reference =
@@ -218,11 +258,11 @@ extension AppleNumbersFlowSuite {
                                 suggestedFormatKind:
                                     nil,
                                 cellType:
-                                    0,
+                                    2,
                                 controlCellSpecKey:
                                     nil,
                                 context:
-                                    "synthetic unresolved empty"
+                                    "synthetic unresolved number"
                             )
                 } catch {
                     nonControlFailed =

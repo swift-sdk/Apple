@@ -99,6 +99,7 @@ public enum NumbersCellValue:
         case number
         case boolean
         case date
+        case error
     }
 
     case empty
@@ -106,6 +107,10 @@ public enum NumbersCellValue:
     case number(Decimal)
     case boolean(Bool)
     case date(Date)
+
+    /// A formula that evaluates to an error (#DIV/0!, #N/A, …). Numbers'
+    /// scripting reports these as `missing value`, like an empty cell.
+    case error
 
     public var kind: Kind {
         switch self {
@@ -123,6 +128,9 @@ public enum NumbersCellValue:
 
         case .date:
             .date
+
+        case .error:
+            .error
         }
     }
 

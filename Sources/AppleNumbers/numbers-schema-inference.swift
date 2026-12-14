@@ -286,10 +286,15 @@ private extension NumbersSchema {
     static func fieldType(
         values: [NumbersCellValue]
     ) -> NumbersFieldType {
+        // A formula error says nothing about the column's type.
         let kinds = Set(
-            values.map(
-                \.kind
-            )
+            values
+                .map(
+                    \.kind
+                )
+                .filter {
+                    $0 != .error
+                }
         )
 
         guard let kind = kinds.first else {
@@ -315,6 +320,9 @@ private extension NumbersSchema {
 
         case .date:
             return .date
+
+        case .error:
+            return .empty
         }
     }
 

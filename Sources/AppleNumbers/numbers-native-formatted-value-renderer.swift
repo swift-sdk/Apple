@@ -6,8 +6,12 @@ enum NumbersNativeFormattedValueRenderer {
         record: NumbersNativeTableStorageProfile.CellRecord,
         in table: NumbersNativeModernDataListProfile.Table
     ) throws -> String? {
-        if case .empty = value {
+        switch value {
+        case .empty, .error:
             return nil
+
+        default:
+            break
         }
 
         guard record.version == 5 else {

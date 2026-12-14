@@ -83,12 +83,15 @@ public enum NumbersNativeBNCFormatSelector {
 
         // Numbers keeps the formats a cell had before (so switching back
         // restores them); without a suggested kind, the one in effect is the
-        // one of the value's own family.
-        if let families =
-            valueFamilies(
-                for:
-                    cellType
-            )
+        // one of the value's own family. Control-backed cells (pop-up menus,
+        // sliders, …) are not characterized and stay fail-closed.
+        if
+            controlCellSpecKey == nil,
+            let families =
+                valueFamilies(
+                    for:
+                        cellType
+                )
         {
             let matches =
                 references.filter {

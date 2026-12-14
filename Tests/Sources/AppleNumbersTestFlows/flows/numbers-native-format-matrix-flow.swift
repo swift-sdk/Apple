@@ -676,7 +676,7 @@ private func primitiveStorageLexeme(
     _ value: NumbersCellValue
 ) -> String? {
     switch value {
-    case .empty:
+    case .empty, .error:
         return nil
 
     case .text(

@@ -434,8 +434,25 @@ private enum NumbersNativeSnapshotDecoder {
                     table.modernDataLists
             )
 
-        guard record.formulaKey != nil else {
+        guard
+            record.formulaKey != nil,
+            record.type != 8
+        else {
             return storedResultFormat
+        }
+
+        // A number-typed formula result whose stored format is automatic
+        // presents as automatic (the text-style bit 0x40 doesn't matter).
+        if
+            record.version == 5,
+            record.type == 2 || record.type == 10,
+            record.suggestedFormatKind == 1,
+            record.formatFamily == .number,
+            record.controlCellSpecKey == nil,
+            record.unparsedTrailingByteCount == 0,
+            storedResultFormat == .automatic
+        {
+            return .automatic
         }
 
         guard

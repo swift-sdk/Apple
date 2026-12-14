@@ -40,9 +40,10 @@ enum NumbersNativeCellFormatResolver {
         guard let formatKey =
             record.formatKey
         else {
-            // A cleared cell keeps stale formats but no current one.
-            if record.type == 0,
-               record.controlCellSpecKey == nil
+            // A cleared cell keeps stale formats but no current one; a
+            // formula error has no result to format.
+            if record.controlCellSpecKey == nil,
+               record.type == 0 || record.type == 8
             {
                 return .automatic
             }

@@ -1887,7 +1887,7 @@ enum NumbersTileStorageDecoder {
             )
 
         case 8:
-            return nil
+            return .error
 
         default:
             return nil
