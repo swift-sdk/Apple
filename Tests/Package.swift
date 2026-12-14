@@ -12,6 +12,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/swift-tooling/TestFlows.git", branch: "master"),
         .package(path: ".."),
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.20"),
     ],
     targets: [
 
@@ -20,6 +21,7 @@ let package = Package(
             dependencies: [
                 .product(name: "AppleNumbers", package: "Apple"),
                 .product(name: "TestFlows", package: "TestFlows"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ]
         ),
     ],

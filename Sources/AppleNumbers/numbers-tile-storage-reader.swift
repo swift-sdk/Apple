@@ -724,6 +724,24 @@ enum NumbersTileStorageDecoder {
             }
             ?? [:]
 
+        let richTextTableReference =
+            try optionalReference(
+                fields,
+                number: 17,
+                context:
+                    "TST.DataStore.rich_text_table"
+            )
+
+        let richTexts =
+            try richTextTableReference.map {
+                try decodeRichTextTable(
+                    reference: $0,
+                    tableName: tableName,
+                    store: store
+                )
+            }
+            ?? [:]
+
         let tiles =
             try tileLinks.map {
                 link in
@@ -741,7 +759,8 @@ enum NumbersTileStorageDecoder {
                 return try decodeTile(
                     tileMessage,
                     tileID: link.tileID,
-                    strings: strings
+                    strings: strings,
+                    richTexts: richTexts
                 )
             }
 
@@ -850,7 +869,8 @@ enum NumbersTileStorageDecoder {
     private static func decodeTile(
         _ message: NumbersObjectMessage,
         tileID: UInt64,
-        strings: [UInt32: String]
+        strings: [UInt32: String],
+        richTexts: [UInt32: String]
     ) throws -> NumbersNativeTableStorageProfile.Tile {
         let fields =
             try NumbersWire.decode(
@@ -910,7 +930,8 @@ enum NumbersTileStorageDecoder {
                         $0.bytes,
                         inheritedStorageVersion:
                             storageVersion,
-                        strings: strings
+                        strings: strings,
+                        richTexts: richTexts
                     )
                 }
 
@@ -931,7 +952,8 @@ enum NumbersTileStorageDecoder {
     private static func decodeTileRow(
         _ bytes: [UInt8],
         inheritedStorageVersion: Int?,
-        strings: [UInt32: String]
+        strings: [UInt32: String],
+        richTexts: [UInt32: String]
     ) throws -> NumbersNativeTableStorageProfile.Row {
         let fields =
             try NumbersWire.decode(
@@ -1107,6 +1129,7 @@ enum NumbersTileStorageDecoder {
                 declaredCellCount:
                     cellCount,
                 strings: strings,
+                richTexts: richTexts,
                 context:
                     "TST.TileRowInfo row \(tileRowIndex)"
             )
@@ -1147,6 +1170,7 @@ enum NumbersTileStorageDecoder {
         layout: NumbersCellStorageLayout,
         declaredCellCount: Int,
         strings: [UInt32: String],
+        richTexts: [UInt32: String],
         context: String
     ) throws -> DecodedCellRecords {
         guard
@@ -1320,6 +1344,7 @@ enum NumbersTileStorageDecoder {
                         type: header.type,
                         fields: decodedFields,
                         strings: strings,
+                        richTexts: richTexts,
                         context: recordContext
                     )
             } else {
@@ -1400,6 +1425,7 @@ enum NumbersTileStorageDecoder {
         let doubleValue: Double?
         let dateSeconds: Double?
         let stringKey: UInt32?
+        let richTextKey: UInt32?
         let formulaKey: UInt32?
 
         let controlCellSpecKey: UInt32?
@@ -1436,6 +1462,7 @@ enum NumbersTileStorageDecoder {
         var doubleValue: Double?
         var dateSeconds: Double?
         var stringKey: UInt32?
+        var richTextKey: UInt32?
         var formulaKey: UInt32?
 
         var controlCellSpecKey: UInt32?
@@ -1520,6 +1547,15 @@ enum NumbersTileStorageDecoder {
                         at: cursor,
                         context:
                             "\(context) string key"
+                    )
+
+            case 0x000010:
+                richTextKey =
+                    try littleEndianUInt32(
+                        bytes,
+                        at: cursor,
+                        context:
+                            "\(context) rich-text key"
                     )
 
             case 0x000200:
@@ -1622,6 +1658,7 @@ enum NumbersTileStorageDecoder {
             doubleValue: doubleValue,
             dateSeconds: dateSeconds,
             stringKey: stringKey,
+            richTextKey: richTextKey,
             formulaKey: formulaKey,
             controlCellSpecKey:
                 controlCellSpecKey,
@@ -1738,6 +1775,7 @@ enum NumbersTileStorageDecoder {
         type: UInt8,
         fields: BNCV5Fields,
         strings: [UInt32: String],
+        richTexts: [UInt32: String],
         context: String
     ) throws -> NumbersCellValue? {
         switch type {
@@ -1829,7 +1867,26 @@ enum NumbersTileStorageDecoder {
                 value > 0
             )
 
-        case 8, 9:
+        case 9:
+            guard let key = fields.richTextKey else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context): rich-text cell type 9 has no rich-text key"
+                    )
+            }
+
+            guard let value = richTexts[key] else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context): rich-text key \(key) is missing"
+                    )
+            }
+
+            return .text(
+                value
+            )
+
+        case 8:
             return nil
 
         default:
@@ -2126,6 +2183,337 @@ enum NumbersTileStorageDecoder {
         }
 
         return result
+    }
+
+    static let tableDataListSegmentType:
+        UInt32 = 6011
+
+    static let richTextPayloadType:
+        UInt32 = 6218
+
+    static let textStorageTypes:
+        Set<UInt32> = [
+            2001,
+            2005,
+        ]
+
+    static let richTextPayloadListType:
+        UInt64 = 8
+
+    /// Decodes TST.DataStore.rich_text_table into plain text per key.
+    ///
+    /// Each RICH_TEXT_PAYLOAD entry references a TST.RichTextPayloadArchive,
+    /// whose storage is a TSWP.StorageArchive holding the cell's text.
+    /// Styling, hyperlinks and list styles are presentation and are not read;
+    /// TSWP paragraph and line separators become "\n".
+    private static func decodeRichTextTable(
+        reference: UInt64,
+        tableName: String,
+        store: NumbersObjectStore
+    ) throws -> [UInt32: String] {
+        let context =
+            "TST.DataStore \(tableName) rich_text_table"
+
+        let message =
+            try store.message(
+                identifier: reference,
+                type: tableDataListType,
+                context:
+                    context
+            )
+
+        let fields =
+            try NumbersWire.decode(
+                message.payload,
+                context:
+                    context
+            )
+
+        guard
+            fields.first(
+                where: {
+                    $0.number == 1
+                    && $0.wireType == 0
+                }
+            )?
+            .varint
+                == richTextPayloadListType
+        else {
+            throw NumbersObjectGraphError
+                .invalidObjectGraph(
+                    "\(context) is not a RICH_TEXT_PAYLOAD TableDataList"
+                )
+        }
+
+        var entryPayloads:
+            [[UInt8]] =
+                fields
+                    .filter {
+                        $0.number == 3
+                        && $0.wireType == 2
+                    }
+                    .map(
+                        \.bytes
+                    )
+
+        for segmentField in fields where
+            segmentField.number == 4
+            && segmentField.wireType == 2
+        {
+            let segmentReference =
+                try self.reference(
+                    segmentField.bytes,
+                    context:
+                        "\(context) segment"
+                )
+
+            let segment =
+                try store.message(
+                    identifier:
+                        segmentReference,
+                    type:
+                        tableDataListSegmentType,
+                    context:
+                        "\(context) segment"
+                )
+
+            let segmentFields =
+                try NumbersWire.decode(
+                    segment.payload,
+                    context:
+                        "\(context) segment"
+                )
+
+            guard
+                segmentFields.first(
+                    where: {
+                        $0.number == 1
+                        && $0.wireType == 0
+                    }
+                )?
+                .varint
+                    == richTextPayloadListType
+            else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context) segment \(segmentReference) is not a RICH_TEXT_PAYLOAD segment"
+                    )
+            }
+
+            entryPayloads.append(
+                contentsOf:
+                    segmentFields
+                        .filter {
+                            $0.number == 3
+                            && $0.wireType == 2
+                        }
+                        .map(
+                            \.bytes
+                        )
+            )
+        }
+
+        var result:
+            [UInt32: String] = [:]
+
+        for entryPayload in entryPayloads {
+            let entryFields =
+                try NumbersWire.decode(
+                    entryPayload,
+                    context:
+                        "\(context) ListEntry"
+                )
+
+            guard
+                let rawKey =
+                    entryFields.first(
+                        where: {
+                            $0.number == 1
+                            && $0.wireType == 0
+                        }
+                    )?
+                    .varint,
+                let key =
+                    UInt32(
+                        exactly:
+                            rawKey
+                    )
+            else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context) ListEntry missing valid key"
+                    )
+            }
+
+            guard result[key] == nil else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context) contains duplicate key \(key)"
+                    )
+            }
+
+            guard
+                let payloadReference =
+                    try optionalReference(
+                        entryFields,
+                        number: 9,
+                        context:
+                            "\(context) key \(key) rich_text_payload"
+                    )
+            else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context) key \(key) has no rich_text_payload reference"
+                    )
+            }
+
+            result[key] =
+                try decodeRichTextPayload(
+                    reference:
+                        payloadReference,
+                    store:
+                        store,
+                    context:
+                        "\(context) key \(key)"
+                )
+        }
+
+        return result
+    }
+
+    private static func decodeRichTextPayload(
+        reference: UInt64,
+        store: NumbersObjectStore,
+        context: String
+    ) throws -> String {
+        let payload =
+            try store.message(
+                identifier:
+                    reference,
+                type:
+                    richTextPayloadType,
+                context:
+                    "\(context) TST.RichTextPayloadArchive"
+            )
+
+        let payloadFields =
+            try NumbersWire.decode(
+                payload.payload,
+                context:
+                    "\(context) TST.RichTextPayloadArchive"
+            )
+
+        guard
+            let storageReference =
+                try optionalReference(
+                    payloadFields,
+                    number: 1,
+                    context:
+                        "\(context) TST.RichTextPayloadArchive.storage"
+                )
+        else {
+            throw NumbersObjectGraphError
+                .invalidObjectGraph(
+                    "\(context): TST.RichTextPayloadArchive has no storage reference"
+                )
+        }
+
+        let storages =
+            store.messages[
+                storageReference
+            ]?
+            .filter {
+                textStorageTypes.contains(
+                    $0.type
+                )
+            }
+            ?? []
+
+        guard storages.count == 1 else {
+            throw NumbersObjectGraphError
+                .invalidObjectGraph(
+                    "\(context): storage reference \(storageReference) expected one TSWP.StorageArchive, found \(storages.count)"
+                )
+        }
+
+        let storageFields =
+            try NumbersWire.decode(
+                storages[0].payload,
+                context:
+                    "\(context) TSWP.StorageArchive"
+            )
+
+        var text =
+            ""
+
+        for field in storageFields where
+            field.number == 3
+        {
+            guard field.wireType == 2 else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context): TSWP.StorageArchive.text has wire type \(field.wireType)"
+                    )
+            }
+
+            guard let chunk =
+                String(
+                    bytes:
+                        field.bytes,
+                    encoding:
+                        .utf8
+                )
+            else {
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context): TSWP.StorageArchive.text is not valid UTF-8"
+                    )
+            }
+
+            text += chunk
+        }
+
+        return try plainRichText(
+            text,
+            context:
+                context
+        )
+    }
+
+    /// TSWP stores paragraph breaks as U+2029 and line breaks as U+2028.
+    /// U+FFFC marks an inline attachment (an object, not text): its value is
+    /// not characterized, so it is rejected rather than dropped.
+    private static func plainRichText(
+        _ text: String,
+        context: String
+    ) throws -> String {
+        var scalars =
+            String.UnicodeScalarView()
+
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x2029,
+                0x2028:
+                scalars.append(
+                    "\n"
+                )
+
+            case 0xFFFC:
+                throw NumbersObjectGraphError
+                    .invalidObjectGraph(
+                        "\(context): rich text contains an inline attachment (U+FFFC) without a characterized value"
+                    )
+
+            default:
+                scalars.append(
+                    scalar
+                )
+            }
+        }
+
+        return String(
+            scalars
+        )
     }
 
     private struct CellRecordHeader {

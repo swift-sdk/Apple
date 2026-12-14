@@ -17,6 +17,7 @@ enum AppleNumbersFlowSuite:
             numbersNativeRowPlacementFlow,
             numbersNativeWideOffsetFlow,
             numbersNativeComprehensiveSnapshotFlow,
+            numbersNativeRichTextFlow,
         ]
 
         if let python =
