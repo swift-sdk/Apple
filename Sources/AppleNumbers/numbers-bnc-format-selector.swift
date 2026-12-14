@@ -75,6 +75,12 @@ public enum NumbersNativeBNCFormatSelector {
             return matches[0]
         }
 
+        // An empty, non-control cell keeps the formats it held before it was
+        // cleared; with no value there is nothing to render with them.
+        if cellType == 0 {
+            return nil
+        }
+
         // Numbers keeps the formats a cell had before (so switching back
         // restores them); without a suggested kind, the one in effect is the
         // one of the value's own family.
