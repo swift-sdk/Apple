@@ -75,10 +75,64 @@ public enum NumbersNativeBNCFormatSelector {
             return matches[0]
         }
 
+        // Numbers keeps the formats a cell had before (so switching back
+        // restores them); without a suggested kind, the one in effect is the
+        // one of the value's own family.
+        if let families =
+            valueFamilies(
+                for:
+                    cellType
+            )
+        {
+            let matches =
+                references.filter {
+                    families.contains($0.family)
+                }
+
+            if matches.count == 1 {
+                return matches[0]
+            }
+        }
+
         throw NumbersObjectGraphError
             .invalidObjectGraph(
                 "\(context): BNC-v5 cell contains \(references.count) simultaneous specialized format references without a characterized selector"
             )
+    }
+
+    private static func valueFamilies(
+        for cellType: UInt8
+    ) -> Set<NumbersNativeCellFormatFamily>? {
+        switch cellType {
+        case 2, 10:
+            return [
+                .number,
+                .currency,
+            ]
+
+        case 3, 9:
+            return [
+                .text,
+            ]
+
+        case 5:
+            return [
+                .date,
+            ]
+
+        case 6:
+            return [
+                .boolean,
+            ]
+
+        case 7:
+            return [
+                .duration,
+            ]
+
+        default:
+            return nil
+        }
     }
 
     private static func family(
