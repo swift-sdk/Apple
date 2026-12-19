@@ -7,4 +7,8 @@ let package: Package = .{
         .missing = .ad_hoc,
     },
     .deploy = .{ .products = ["apple"] },
+    .distribute = .{
+        .products = ["apple"],
+        .summary = "This Mac's Calendar, Reminders, Contacts, Maps, Music and Numbers from the terminal",
+    },
 };
