@@ -7,7 +7,7 @@
       "location" : "https://github.com/swift-lco/Arguments.git",
       "state" : {
         "branch" : "master",
-        "revision" : "68b5d160da9786438294de7773b401a669aa62b8"
+        "revision" : "78538b871eebacf3fe749f51f3ed5c52d2bdb81f"
       }
     },
     {
@@ -25,7 +25,7 @@
       "location" : "https://github.com/swift-dsl/DSL.git",
       "state" : {
         "branch" : "master",
-        "revision" : "fa0e7c0d4f3967b4837cb0e55ec7d732c723d637"
+        "revision" : "3351052e2820fc24c50f3e3377b6c84556908370"
       }
     },
     {
@@ -52,7 +52,7 @@
       "location" : "https://github.com/swift-lco/IO.git",
       "state" : {
         "branch" : "master",
-        "revision" : "78d43c8dde86d841a2caa34d1b3e636e579c28cf"
+        "revision" : "54961c7011a97145a881593a657600772fe35307"
       }
     },
     {
@@ -88,7 +88,7 @@
       "location" : "https://github.com/swift-lco/Primitives.git",
       "state" : {
         "branch" : "master",
-        "revision" : "fd742bc75a0d535f9f0de3c320a7df47f1153af5"
+        "revision" : "f0671780973467b9640bafacbba6aea3d8bc7dfa"
       }
     },
     {
@@ -97,7 +97,7 @@
       "location" : "https://github.com/swift-lco/Readers.git",
       "state" : {
         "branch" : "master",
-        "revision" : "47030d9a4c38299e040ed8024908e2cf4aa96663"
+        "revision" : "152a3cdee560309a1d389a11e91e42fc340728a4"
       }
     },
     {
@@ -124,7 +124,7 @@
       "location" : "https://github.com/swift-lco/Variables.git",
       "state" : {
         "branch" : "master",
-        "revision" : "323082a3be66a694c60dcbaa0f61c69bda0435c5"
+        "revision" : "d23d2c88a574d683fb7049ebfeeb160209b993eb"
       }
     },
     {
