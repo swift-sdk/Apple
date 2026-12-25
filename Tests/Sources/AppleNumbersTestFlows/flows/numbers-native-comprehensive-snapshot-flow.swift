@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeComprehensiveSnapshotFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-comprehensive-snapshot",
             tags: [
                 "numbers",

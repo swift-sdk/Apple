@@ -29,8 +29,8 @@ private func rejects(_ body: () throws -> Any) -> Bool {
 }
 
 extension AppleFlowSuite {
-    static var appleDateValueFlow: TestFlow {
-        TestFlow(
+    static var appleDateValueFlow: Test {
+        Test(
             "apple-date-value",
             tags: ["time", "wire"]
         ) {
@@ -68,8 +68,8 @@ extension AppleFlowSuite {
         }
     }
 
-    static var appleDateExpressionFlow: TestFlow {
-        TestFlow(
+    static var appleDateExpressionFlow: Test {
+        Test(
             "apple-date-expression",
             tags: ["time", "input"]
         ) {
@@ -113,8 +113,8 @@ extension AppleFlowSuite {
         }
     }
 
-    static var appleDurationFlow: TestFlow {
-        TestFlow(
+    static var appleDurationFlow: Test {
+        Test(
             "apple-duration",
             tags: ["time", "input"]
         ) {

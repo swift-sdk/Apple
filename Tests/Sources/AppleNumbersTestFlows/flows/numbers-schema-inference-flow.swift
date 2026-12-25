@@ -3,8 +3,8 @@ import Foundation
 import TestFlows
 
 extension AppleNumbersFlowSuite {
-    static var numbersSchemaInferenceFlow: TestFlow {
-        TestFlow(
+    static var numbersSchemaInferenceFlow: Test {
+        Test(
             "numbers-schema-inference",
             tags: [
                 "numbers",

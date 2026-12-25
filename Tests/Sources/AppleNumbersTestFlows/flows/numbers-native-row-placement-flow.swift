@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeRowPlacementFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-row-placement",
             tags: [
                 "numbers",

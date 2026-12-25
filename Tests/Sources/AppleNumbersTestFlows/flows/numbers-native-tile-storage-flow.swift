@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeTileStorageFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-tile-storage",
             tags: [
                 "numbers",

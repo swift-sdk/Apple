@@ -3,8 +3,8 @@ import Foundation
 import TestFlows
 
 extension AppleNumbersFlowSuite {
-    static var numbersNativeSnapshotFlow: TestFlow {
-        TestFlow(
+    static var numbersNativeSnapshotFlow: Test {
+        Test(
             "numbers-native-snapshot",
             tags: [
                 "numbers",

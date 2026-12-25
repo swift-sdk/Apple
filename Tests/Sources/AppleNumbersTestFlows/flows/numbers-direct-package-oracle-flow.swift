@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersDirectPackageOracleFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-direct-package-oracle",
             tags: [
                 "numbers",

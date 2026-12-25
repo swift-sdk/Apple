@@ -3,8 +3,8 @@ import Foundation
 import TestFlows
 
 extension AppleNumbersFlowSuite {
-    static var numbersNativeFormatMatrixFlow: TestFlow {
-        TestFlow(
+    static var numbersNativeFormatMatrixFlow: Test {
+        Test(
             "numbers-native-format-matrix",
             tags: [
                 "numbers",

@@ -5,9 +5,9 @@ import ZIPFoundation
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeRichTextFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-rich-text",
             tags: [
                 "numbers",

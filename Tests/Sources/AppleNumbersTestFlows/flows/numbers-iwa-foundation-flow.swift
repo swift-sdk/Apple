@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersIWAFoundationFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-iwa-foundation",
             tags: [
                 "numbers",

@@ -3,9 +3,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeBNCFormatSelectionFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-bnc-format-selection",
             tags: [
                 "numbers",

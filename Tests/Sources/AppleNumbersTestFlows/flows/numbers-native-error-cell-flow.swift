@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeErrorCellFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-error-cell",
             tags: [
                 "numbers",

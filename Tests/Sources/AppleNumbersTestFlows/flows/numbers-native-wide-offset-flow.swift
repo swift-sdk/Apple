@@ -4,9 +4,9 @@ import TestFlows
 
 extension AppleNumbersFlowSuite {
     static var numbersNativeWideOffsetFlow:
-        TestFlow
+        Test
     {
-        TestFlow(
+        Test(
             "numbers-native-wide-offset",
             tags: [
                 "numbers",

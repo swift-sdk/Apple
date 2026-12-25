@@ -1,13 +1,11 @@
 import Foundation
 import TestFlows
 
-enum AppleNumbersFlowSuite:
-    TestFlowRegistry
-{
-    static let title = "AppleNumbers flow tests"
+enum AppleNumbersFlowSuite {
+    static var suite: TestSuite { TestSuite("apple-numbers", title: "AppleNumbers flow tests", tests: flows) }
 
-    static var flows: [TestFlow] {
-        var result: [TestFlow] = [
+    static var flows: [Test] {
+        var result: [Test] = [
             numbersSchemaInferenceFlow,
             numbersIWAFoundationFlow,
             numbersNativeTileStorageFlow,
